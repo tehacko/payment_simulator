@@ -1,5 +1,16 @@
 server:
   port: 8080
 spring:
-application:
-name: mojava
+  application:
+    name: mojava
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payments
+    username: pguser
+    password: pgpass
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
