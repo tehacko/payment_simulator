@@ -1,0 +1,19 @@
+<configuration>
+    <jdbc>
+        <driver>org.postgresql.Driver</driver>
+        <url>jdbc:postgresql://localhost:54321/payments</url>
+        <user>pguser</user>
+        <password>pgpass</password>
+    </jdbc>
+    <generator>
+        <database>
+            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+            <inputSchema>public</inputSchema>
+            <includes>payments</includes>
+        </database>
+        <target>
+            <packageName>com.tehacko.demo.jooq</packageName>
+            <directory>target/generated-sources/jooq</directory>
+        </target>
+    </generator>
+</configuration>

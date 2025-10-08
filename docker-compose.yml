@@ -6,7 +6,8 @@ services:
       POSTGRES_USER: pguser
       POSTGRES_PASSWORD: pgpass
       POSTGRES_DB: payments
-    ports: ["5432:5432"]
+      POSTGRES_HOST_AUTH_METHOD: md5
+    ports: ["54321:5432"]
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U pguser -d payments"]
       interval: 5s

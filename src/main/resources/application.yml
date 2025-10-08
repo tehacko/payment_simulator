@@ -4,7 +4,8 @@ spring:
   application:
     name: mojava
   datasource:
-    url: jdbc:postgresql://localhost:5432/payments
+    url: jdbc:postgresql://localhost:54321/payments
+    driver-class-name: org.postgresql.Driver
     username: pguser
     password: pgpass
   jpa:

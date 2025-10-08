@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS payments (
+  id UUID PRIMARY KEY,
+  amount INTEGER NOT NULL,
+  currency VARCHAR(3) NOT NULL,
+  status VARCHAR(16) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
