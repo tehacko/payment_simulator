@@ -7,6 +7,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.concurrent.Executor;
 
+//Making sure that the async methods are executed in a separate thread pool
 @Configuration
 @EnableAsync
 public class AsyncConfig {

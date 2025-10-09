@@ -61,6 +61,7 @@ public class PaymentController {
     return Map.of("status", status.get());
   }
 
+  //Only simulating payment of course
   @PostMapping
   ResponseEntity<Map<String, Object>> createPayment(@RequestBody Map<String, Object> body) {
     UUID id = UUID.randomUUID();

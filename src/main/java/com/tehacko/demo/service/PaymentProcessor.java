@@ -3,8 +3,6 @@ package com.tehacko.demo.service;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import javax.sql.DataSource;
 
@@ -12,6 +10,7 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.tehacko.demo.jooq.tables.Payments;
@@ -23,52 +22,49 @@ public class PaymentProcessor {
 
     private final DataSource dataSource;
     private final PaymentService paymentService;
-    private final ExecutorService executorService;
 
     public PaymentProcessor(DataSource dataSource, PaymentService paymentService) {
         this.dataSource = dataSource;
         this.paymentService = paymentService;
-        this.executorService = Executors.newFixedThreadPool(5); // 5 worker threads
     }
 
     /**
      * Process payment asynchronously
      */
+    @Async("paymentProcessorExecutor")
     public CompletableFuture<PaymentResult> processPaymentAsync(UUID paymentId) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                logger.info("Starting payment processing for ID: {}", paymentId);
+        try {
+            logger.info("Starting payment processing for ID: {}", paymentId);
 
-                // Simulate payment processing time
-                Thread.sleep(2000); // 2 seconds
+            // Simulate payment processing time
+            Thread.sleep(2000); // 2 seconds
 
-                // Update payment status
-                updatePaymentStatus(paymentId, "PROCESSING");
+            // Update payment status
+            updatePaymentStatus(paymentId, "PROCESSING");
 
-                // Simulate more processing
-                Thread.sleep(1000); // 1 more second
+            // Simulate more processing
+            Thread.sleep(1000); // 1 more second
 
-                // Randomly succeed or fail (80% success rate)
-                boolean success = Math.random() > 0.2;
-                String finalStatus = success ? "COMPLETED" : "FAILED";
+            // Randomly succeed or fail (80% success rate)
+            boolean success = Math.random() > 0.2;
+            String finalStatus = success ? "COMPLETED" : "FAILED";
 
-                updatePaymentStatus(paymentId, finalStatus);
+            updatePaymentStatus(paymentId, finalStatus);
 
-                logger.info("Payment processing completed for ID: {} with status: {}", paymentId, finalStatus);
+            logger.info("Payment processing completed for ID: {} with status: {}", paymentId, finalStatus);
 
-                return new PaymentResult(paymentId, finalStatus, success ? "Payment processed successfully" : "Payment processing failed");
+            return CompletableFuture.completedFuture(new PaymentResult(paymentId, finalStatus, success ? "Payment processed successfully" : "Payment processing failed"));
 
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                logger.error("Payment processing interrupted for ID: {}", paymentId, e);
-                updatePaymentStatus(paymentId, "FAILED");
-                return new PaymentResult(paymentId, "FAILED", "Payment processing was interrupted");
-            } catch (Exception e) {
-                logger.error("Error processing payment for ID: {}", paymentId, e);
-                updatePaymentStatus(paymentId, "FAILED");
-                return new PaymentResult(paymentId, "FAILED", "Error: " + e.getMessage());
-            }
-        }, executorService);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            logger.error("Payment processing interrupted for ID: {}", paymentId, e);
+            updatePaymentStatus(paymentId, "FAILED");
+            return CompletableFuture.completedFuture(new PaymentResult(paymentId, "FAILED", "Payment processing was interrupted"));
+        } catch (Exception e) {
+            logger.error("Error processing payment for ID: {}", paymentId, e);
+            updatePaymentStatus(paymentId, "FAILED");
+            return CompletableFuture.completedFuture(new PaymentResult(paymentId, "FAILED", "Error: " + e.getMessage()));
+        }
     }
 
     /**
@@ -95,13 +91,6 @@ public class PaymentProcessor {
                      .orElse("NOT_FOUND");
     }
 
-    /**
-     * Shutdown executor service gracefully
-     */
-    public void shutdown() {
-        logger.info("Shutting down payment processor...");
-        executorService.shutdown();
-    }
 
     /**
      * Payment processing result
