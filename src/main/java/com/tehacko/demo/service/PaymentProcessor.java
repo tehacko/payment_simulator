@@ -29,7 +29,7 @@ public class PaymentProcessor {
     }
 
     /**
-     * Process payment asynchronously and effectively
+     * Process payment asynchronously and thus more effectively 
      */
     @Async("paymentProcessorExecutor")
     public CompletableFuture<PaymentResult> processPaymentAsync(UUID paymentId) {
